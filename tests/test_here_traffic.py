@@ -24,6 +24,7 @@ if str(ROOT) not in sys.path:
 
 import here_traffic as ht
 import per_jam
+import server as sim_server
 
 
 class TestHereTrafficModule(unittest.TestCase):
@@ -120,6 +121,46 @@ class TestHereTrafficModule(unittest.TestCase):
                 self.assertEqual(os.environ.get("HERE_API_KEY"), "demo_key_from_dotenv")
                 # Env var yang sudah ada di shell tidak boleh tertimpa .env
                 self.assertEqual(os.environ.get("HERE_TIMEOUT"), "30")
+
+    def test_resolve_departure_time(self) -> None:
+        now_wib = datetime(2026, 12, 8, 14, 0, tzinfo=ht.WIB)
+        dep_live, is_live = ht.resolve_departure_time("2026-12-08T14:30:00+07:00", now=now_wib)
+        self.assertTrue(is_live)
+        self.assertEqual(dep_live, "2026-12-08T14:30:00+07:00")
+
+        # Jam 07:30 sudah lewat terhadap 14:00 -> digeser ke hari berikutnya jam 07:30 WIB
+        dep_past, is_live_past = ht.resolve_departure_time("2026-12-08T07:30:00+07:00", now=now_wib)
+        self.assertFalse(is_live_past)
+        self.assertEqual(dep_past, "2026-12-09T07:30:00+07:00")
+
+    def test_server_ondemand_slot_engine(self) -> None:
+        here_payload = TestEndToEndPipelineContract()._build_realistic_here_payload_from_osm(
+            ROOT / "osm2.json", max_ways=60
+        )
+        with tempfile.TemporaryDirectory() as tmp:
+            engine = sim_server.TrafficSimEngine(sim_dir=ROOT, cache_dir=Path(tmp) / "cache_here")
+            html = engine.render_html()
+            self.assertIn("/api/slot", html)
+            self.assertIn("typeof principal === 'undefined'", html)
+
+            with mock.patch.object(
+                sim_server,
+                "fetch_here_traffic_for_slot",
+                return_value=(here_payload, "routing_v8", {"mode": "hourly_routing_v8", "departure_time": "2026-12-09T07:30:00+07:00"}),
+            ) as mocked_fetch:
+                res1 = engine.compute_slot("2026-12-08T07:30:00+07:00", "R1")
+                self.assertTrue(res1["stats"]["active"])
+                self.assertFalse(res1["stats"]["cached"])
+                self.assertGreater(res1["stats"]["updated_edges"], 0)
+                self.assertEqual(res1["network"]["methods"], ["GA", "GA Hybrid", "Greedy", "Greedy Hybrid"])
+                self.assertIn("R1", res1["network"]["routes"])
+                self.assertEqual(len(res1["network"]["routes"]["R1"]["cases"]), 4)
+                self.assertEqual(mocked_fetch.call_count, 1)
+
+                # Pemanggilan kedua untuk slot & rute yang sama harus hit cache (tanpa call HERE lagi)
+                res2 = engine.compute_slot("2026-12-08T07:30:00+07:00", "R1")
+                self.assertTrue(res2["stats"]["cached"])
+                self.assertEqual(mocked_fetch.call_count, 1)
 
     def test_directional_matching_two_way_and_cross_street(self) -> None:
         G = nx.DiGraph()

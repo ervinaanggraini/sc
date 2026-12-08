@@ -37,6 +37,10 @@ except ImportError:  # pragma: no cover - fallback ke urllib bawaan Python
     requests = None
 
 HERE_FLOW_URL = "https://data.traffic.hereapi.com/v7/flow"
+HERE_ROUTING_URL = "https://router.hereapi.com/v8/routes"
+
+_FLEX_ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_"
+_FLEX_DECODE_TABLE = {ch: idx for idx, ch in enumerate(_FLEX_ALPHABET)}
 
 # Bounding box jaringan jalan Surabaya (west, south, east, north) sesuai model.py
 SURABAYA_BBOX: tuple[float, float, float, float] = (112.585, -7.399, 112.861, -7.166)
@@ -176,7 +180,11 @@ def _atomic_write_json(path: Path, payload: dict[str, Any]) -> None:
         raise
 
 
-def _http_get_json(url: str, params: dict[str, str], timeout: float) -> tuple[int, dict[str, Any]]:
+def _http_get_json(
+    url: str,
+    params: dict[str, str] | list[tuple[str, str]],
+    timeout: float,
+) -> tuple[int, dict[str, Any]]:
     """Lakukan HTTP GET JSON memakai `requests` (atau `urllib` jika tidak tersedia)."""
     if requests is not None:
         resp = requests.get(url, params=params, timeout=timeout)
@@ -534,6 +542,336 @@ def build_osm_edge_kdtree(
     return tree, dirs_arr, sample_edges
 
 
+def decode_flexpolyline(encoded: str) -> list[tuple[float, float]]:
+    """Dekode HERE Flexible Polyline menjadi daftar koordinat `(lon, lat)`."""
+    if not encoded:
+        return []
+
+    n = len(encoded)
+    idx = 0
+
+    def next_unsigned() -> int:
+        nonlocal idx
+        result = 0
+        shift = 0
+        while idx < n:
+            ch = encoded[idx]
+            idx += 1
+            val = _FLEX_DECODE_TABLE.get(ch)
+            if val is None:
+                raise ValueError(f"Karakter Flexible Polyline tidak valid: {ch!r}")
+            result |= (val & 0x1F) << shift
+            if (val & 0x20) == 0:
+                return result
+            shift += 5
+        raise ValueError("Flexible Polyline terpotong")
+
+    def next_signed() -> int:
+        val = next_unsigned()
+        return -(val >> 1) - 1 if (val & 1) else (val >> 1)
+
+    version = next_unsigned()
+    if version != 1:
+        raise ValueError(f"Versi Flexible Polyline tidak didukung: {version}")
+
+    header = next_unsigned()
+    precision = header & 15
+    third_dim = (header >> 4) & 7
+    factor = float(10 ** precision)
+
+    lat = 0
+    lng = 0
+    coords: list[tuple[float, float]] = []
+    while idx < n:
+        lat += next_signed()
+        lng += next_signed()
+        if third_dim:
+            _ = next_signed()
+        coords.append((lng / factor, lat / factor))
+    return coords
+
+
+def resolve_departure_time(
+    slot_wib: str | datetime,
+    *,
+    now: datetime | None = None,
+    live_window_minutes: int = 45,
+) -> tuple[str, bool]:
+    """Konversi slot WIB (`06:30`, `2026-12-08T07:30:00+07:00`, dll.) menjadi `departureTime` valid.
+
+    Mengembalikan `(departure_iso, is_live_window)`:
+    - `is_live_window`: True bila jam slot dekat dengan waktu WIB saat ini (±45 menit).
+    - Jika tanggal/jam slot sudah lewat dibanding `now`, tanggal digeser ke hari ini/besok
+      dengan jam:menit WIB yang persis sama agar HERE Routing v8 mengembalikan pola kemacetan
+      untuk jam tersebut.
+    """
+    current = now or datetime.now(WIB)
+    if current.tzinfo is None:
+        current = current.replace(tzinfo=WIB)
+    else:
+        current = current.astimezone(WIB)
+
+    if isinstance(slot_wib, datetime):
+        slot_dt = slot_wib.astimezone(WIB) if slot_wib.tzinfo else slot_wib.replace(tzinfo=WIB)
+    else:
+        text = str(slot_wib).strip()
+        if len(text) == 5 and ":" in text:
+            hh, mm = map(int, text.split(":"))
+            slot_dt = current.replace(hour=hh, minute=mm, second=0, microsecond=0)
+        else:
+            parsed = datetime.fromisoformat(text.replace("Z", "+00:00"))
+            slot_dt = parsed.astimezone(WIB) if parsed.tzinfo else parsed.replace(tzinfo=WIB)
+
+    # Cek kedekatan waktu-harian terhadap waktu sekarang
+    now_mins = current.hour * 60 + current.minute
+    slot_mins = slot_dt.hour * 60 + slot_dt.minute
+    diff_mins = abs(now_mins - slot_mins)
+    diff_mins = min(diff_mins, 1440 - diff_mins)
+    is_live_window = diff_mins <= live_window_minutes
+
+    # HERE Routing v8 mensyaratkan departureTime >= sekarang (atau tanggal hari ini/mendatang)
+    candidate = current.replace(hour=slot_dt.hour, minute=slot_dt.minute, second=0, microsecond=0)
+    if candidate < current - timedelta(minutes=5):
+        candidate += timedelta(days=1)
+
+    return candidate.isoformat(timespec="seconds"), is_live_window
+
+
+def fetch_here_routing_traffic(
+    stops_list: list[dict[str, Any]],
+    departure_time: str,
+    *,
+    route_code: str = "route",
+    api_key: str | None = None,
+    cache_dir: str | Path | None = None,
+    slot_key: str | None = None,
+    timeout: float | None = None,
+    force_refresh: bool = False,
+    logger: logging.Logger | None = None,
+) -> tuple[dict[str, Any] | None, str]:
+    """Ambil kecepatan per segmen untuk jam tertentu via HERE Routing API v8 (`departureTime`).
+
+    Hasil dikonversi ke struktur kompatibel HERE Traffic v7 (`results[].location.shape.links` +
+    `currentFlow.speed`) sehingga langsung bisa dipetakan dengan `cKDTree` + directional matching.
+    """
+    load_env_file()
+    if len(stops_list) < 2:
+        return None, "fallback:insufficient_stops"
+
+    effective_cache_dir: Path | None = None
+    if cache_dir is not None:
+        effective_cache_dir = Path(cache_dir)
+    else:
+        env_cache = os.environ.get("HERE_CACHE_DIR", "").strip()
+        if env_cache:
+            effective_cache_dir = Path(env_cache)
+
+    cache_path: Path | None = None
+    if effective_cache_dir is not None and slot_key:
+        safe_key = hourly_cache_key(slot_key=f"routing_{route_code}_{slot_key}")
+        cache_path = effective_cache_dir / f"here_{safe_key}.json"
+        if not force_refresh and cache_path.is_file():
+            cached = _load_valid_payload(cache_path)
+            if cached is not None:
+                return cached, "routing_v8_cache"
+
+    key_value = (api_key if api_key is not None else os.environ.get("HERE_API_KEY", "")).strip()
+    if not key_value:
+        _emit_log(
+            "[HERE Traffic] Env var HERE_API_KEY belum diset; fallback ke kecepatan default OSM.",
+            logging.WARNING,
+            logger,
+        )
+        return None, "fallback:missing_api_key"
+
+    req_timeout = timeout if timeout is not None else float(os.environ.get("HERE_TIMEOUT", DEFAULT_TIMEOUT_S))
+
+    # Pecah jika jumlah halte sangat banyak agar URL tetap ringkas (tiap batch maks 30 titik)
+    max_pts = 30
+    batches: list[list[dict[str, Any]]] = []
+    start = 0
+    while start < len(stops_list) - 1:
+        end = min(len(stops_list), start + max_pts)
+        batches.append(stops_list[start:end])
+        if end >= len(stops_list):
+            break
+        start = end - 1
+
+    results: list[dict[str, Any]] = []
+    total_duration = 0.0
+    total_base_duration = 0.0
+    total_length = 0.0
+
+    try:
+        for batch in batches:
+            params: list[tuple[str, str]] = [
+                ("transportMode", "car"),
+                ("origin", f"{batch[0]['lat']},{batch[0]['lon']}"),
+                ("destination", f"{batch[-1]['lat']},{batch[-1]['lon']}"),
+                ("departureTime", departure_time),
+                ("return", "polyline,summary"),
+                ("spans", "dynamicSpeedInfo,duration,length"),
+                ("apiKey", key_value),
+            ]
+            for st in batch[1:-1]:
+                params.append(("via", f"{st['lat']},{st['lon']}!passThrough=true"))
+
+            _, raw = _http_get_json(HERE_ROUTING_URL, params, timeout=req_timeout)
+            routes = raw.get("routes") or []
+            if not routes:
+                continue
+
+            for sec in routes[0].get("sections") or []:
+                summary = sec.get("summary") or {}
+                total_duration += float(summary.get("duration") or 0.0)
+                total_base_duration += float(summary.get("baseDuration") or 0.0)
+                total_length += float(summary.get("length") or 0.0)
+
+                poly_str = sec.get("polyline")
+                if not poly_str:
+                    continue
+                coords = decode_flexpolyline(poly_str)
+                if len(coords) < 2:
+                    continue
+
+                spans = sec.get("spans") or []
+                for idx_s, sp in enumerate(spans):
+                    off = int(sp.get("offset", 0))
+                    next_off = int(spans[idx_s + 1].get("offset", len(coords) - 1)) if idx_s + 1 < len(spans) else len(coords) - 1
+                    seg_coords = coords[off : next_off + 1]
+                    if len(seg_coords) < 2:
+                        continue
+
+                    dsi = sp.get("dynamicSpeedInfo") or {}
+                    sp_len = float(sp.get("length") or 0.0)
+                    sp_dur = float(sp.get("duration") or 0.0)
+                    traffic_speed = dsi.get("trafficSpeed")
+                    base_speed = dsi.get("baseSpeed")
+
+                    # Utamakan trafficSpeed (m/s), atau hitung dari length/duration span
+                    if traffic_speed is not None:
+                        speed_ms = float(traffic_speed)
+                    elif sp_len > 0.0 and sp_dur > 0.0:
+                        speed_ms = sp_len / sp_dur
+                    else:
+                        continue
+
+                    # Estimasi jamFactor (0..10) dari rasio trafficSpeed terhadap baseSpeed
+                    jam_factor = 0.0
+                    if base_speed and float(base_speed) > 0.0:
+                        ratio = max(0.0, min(1.0, speed_ms / float(base_speed)))
+                        jam_factor = round((1.0 - ratio) * 10.0, 2)
+
+                    results.append(
+                        {
+                            "location": {
+                                "length": sp_len,
+                                "shape": {
+                                    "links": [
+                                        {
+                                            "length": sp_len,
+                                            "points": [{"lat": p[1], "lng": p[0]} for p in seg_coords],
+                                        }
+                                    ]
+                                },
+                            },
+                            "currentFlow": {
+                                "speed": speed_ms,
+                                "freeFlow": float(base_speed) if base_speed else speed_ms,
+                                "jamFactor": jam_factor,
+                                "traversability": "open",
+                            },
+                        }
+                    )
+
+        if not results:
+            raise ValueError("HERE Routing v8 tidak mengembalikan segmen polyline")
+
+        payload = {
+            "sourceUpdated": datetime.now(timezone.utc).isoformat(timespec="seconds").replace("+00:00", "Z"),
+            "departureTime": departure_time,
+            "summary": {
+                "duration": total_duration,
+                "baseDuration": total_base_duration,
+                "length": total_length,
+            },
+            "results": results,
+        }
+        if cache_path is not None:
+            try:
+                _atomic_write_json(cache_path, payload)
+            except OSError as exc:
+                _emit_log(f"[HERE Traffic] Gagal menulis cache routing ({cache_path}): {exc}", logging.WARNING, logger)
+        return payload, "routing_v8"
+    except Exception as exc:
+        reason = type(exc).__name__
+        msg = _redact_secret(str(exc), key_value)
+        low = msg.lower()
+        if "timeout" in low or "timed out" in low or "timeout" in reason.lower() or isinstance(exc, TimeoutError):
+            reason = "timeout"
+        elif "429" in msg:
+            reason = "rate_limit"
+        elif "401" in msg or "403" in msg:
+            reason = "auth_error"
+        elif "http" in reason.lower() or "http " in low:
+            reason = "http_error"
+        elif isinstance(exc, (URLError, OSError)):
+            reason = "network_error"
+        _emit_log(
+            f"[HERE Traffic] Gagal mengambil Routing v8 ({reason}: {msg}); fallback ke kecepatan default OSM.",
+            logging.WARNING,
+            logger,
+        )
+        return None, f"fallback:{reason}"
+
+
+def fetch_here_traffic_for_slot(
+    slot_wib: str | datetime,
+    stops_list: list[dict[str, Any]],
+    *,
+    route_code: str = "R1",
+    bbox: tuple[float, float, float, float] = SURABAYA_BBOX,
+    api_key: str | None = None,
+    cache_dir: str | Path | None = None,
+    force_refresh: bool = False,
+    now: datetime | None = None,
+    logger: logging.Logger | None = None,
+) -> tuple[dict[str, Any] | None, str, dict[str, Any]]:
+    """Ambil data kemacetan HERE secara on-demand untuk slot jam yang dipilih di web.
+
+    - Jika jam slot dekat dengan waktu WIB sekarang (±45 menit): gunakan **HERE Traffic API v7**
+      (`/v7/flow`) real-time mencakup seluruh kota Surabaya.
+    - Untuk slot jam lainnya (`05:30`–`22:00`): gunakan **HERE Routing API v8** dengan
+      `departureTime` jam tersebut agar setiap jam punya profil kemacetan spesifiknya sendiri.
+    """
+    departure_iso, is_live = resolve_departure_time(slot_wib, now=now)
+    hhmm = departure_iso[11:16].replace(":", "")
+    slot_tag = f"{departure_iso[:10]}_{hhmm}"
+
+    if is_live:
+        payload, source = fetch_here_traffic(
+            bbox=bbox,
+            api_key=api_key,
+            cache_dir=None if force_refresh else cache_dir,
+            slot_key=departure_iso[:13].replace("T", "_"),
+            logger=logger,
+        )
+        if payload is not None:
+            return payload, f"live_{source}", {"mode": "live_flow_v7", "departure_time": departure_iso}
+
+    payload, source = fetch_here_routing_traffic(
+        stops_list,
+        departure_iso,
+        route_code=route_code,
+        api_key=api_key,
+        cache_dir=cache_dir,
+        slot_key=slot_tag,
+        force_refresh=force_refresh,
+        logger=logger,
+    )
+    return payload, source, {"mode": "hourly_routing_v8", "departure_time": departure_iso}
+
+
 def map_here_to_osm_edges(
     G: Any,
     pos: dict[Any, tuple[float, float]],
@@ -546,6 +884,7 @@ def map_here_to_osm_edges(
     min_speed_kmh: float = MIN_SPEED_KMH,
     closed_speed_kmh: float = CLOSED_SPEED_KMH,
     max_speed_kmh: float = MAX_SPEED_KMH,
+    precomputed_index: tuple[cKDTree | None, np.ndarray, list[tuple[Any, Any]]] | None = None,
 ) -> tuple[dict[tuple[Any, Any], float], dict[str, Any]]:
     """Petakan segmen HERE Traffic v7 ke edge graf OSM menggunakan cKDTree + directional matching.
 
@@ -567,7 +906,10 @@ def map_here_to_osm_edges(
             "rejected_direction": 0,
         }
 
-    tree, dirs_arr, edge_refs = build_osm_edge_kdtree(G, pos, sample_step_m=osm_sample_step_m)
+    if precomputed_index is not None:
+        tree, dirs_arr, edge_refs = precomputed_index
+    else:
+        tree, dirs_arr, edge_refs = build_osm_edge_kdtree(G, pos, sample_step_m=osm_sample_step_m)
     if tree is None:
         return {}, {
             "here_results": total_results,
@@ -669,6 +1011,8 @@ def apply_here_traffic(
     min_speed_kmh: float = MIN_SPEED_KMH,
     closed_speed_kmh: float = CLOSED_SPEED_KMH,
     max_speed_kmh: float = MAX_SPEED_KMH,
+    precomputed_index: tuple[cKDTree | None, np.ndarray, list[tuple[Any, Any]]] | None = None,
+    source_label: str | None = None,
     logger: logging.Logger | None = None,
 ) -> dict[str, Any]:
     """Perbarui kecepatan (`v`) dan bobot waktu tempuh (`t`) graf OSM memakai data HERE Traffic v7.
@@ -688,7 +1032,7 @@ def apply_here_traffic(
         attr["t"] = 3.6 * float(attr["l"]) / v_safe
         attr["here_mapped"] = False
 
-    source = "payload"
+    source = source_label or "payload"
     if payload is None:
         if skip_fetch or os.environ.get("HERE_SKIP_FETCH", "").strip() in ("1", "true", "yes"):
             source = "fallback:skipped"
@@ -735,6 +1079,7 @@ def apply_here_traffic(
         min_speed_kmh=min_speed_kmh,
         closed_speed_kmh=closed_speed_kmh,
         max_speed_kmh=max_speed_kmh,
+        precomputed_index=precomputed_index,
     )
 
     updated_speeds: list[float] = []

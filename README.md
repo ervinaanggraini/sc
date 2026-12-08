@@ -11,7 +11,8 @@ Sistem simulasi perbandingan rute 5 koridor bus Surabaya (R1–R5) berbasis graf
 ├── .gitignore
 ├── requirements.txt           # Dependensi Python
 ├── simulasi/                  # Pipeline simulasi, graf OSM, & template peta
-│   ├── here_traffic.py        # Fetch HERE Traffic v7, cache per jam, cKDTree + directional mapping
+│   ├── server.py              # Server web lokal on-demand (GET data HERE saat jam dipilih)
+│   ├── here_traffic.py        # Fetch HERE Traffic v7 & Routing v8, cache, cKDTree + directional mapping
 │   ├── model.py               # Simulasi graf & optimasi rute (GA, GA Hybrid, Greedy, Greedy Hybrid)
 │   ├── per_jam.py             # Pengambilan snapshot OSM + HERE Traffic per jam
 │   ├── access.py              # Ekstraksi jalan lokal pendukung OSM
@@ -47,15 +48,16 @@ Jika `HERE_API_KEY` kosong atau API gagal diakses (timeout / rate limit / offlin
 ```bash
 python3 -m pip install -r requirements.txt
 
-# Jalankan simulasi graf dengan data HERE Traffic real-time
+# 1. Jalankan web interaktif on-demand (pilih jam di dropdown -> langsung GET data kemacetan HERE)
+python3 simulasi/server.py
+# Lalu buka http://localhost:8000
+
+# 2. Jalankan simulasi graf batch dengan data HERE Traffic real-time
 python3 simulasi/model.py
 
-# Ambil snapshot jaringan + traffic real-time jam berjalan
+# 3. Ambil snapshot jaringan + traffic real-time jam berjalan
 python3 simulasi/per_jam.py --sekarang
 
-# Lihat daftar slot per jam
-python3 simulasi/per_jam.py --daftar
-
-# Jalankan pengujian otomatis
+# 4. Jalankan pengujian otomatis
 python3 -m unittest -v tests/test_here_traffic.py
 ```
