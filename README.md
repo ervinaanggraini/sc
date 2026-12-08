@@ -6,9 +6,12 @@ Sistem simulasi perbandingan rute 5 koridor bus Surabaya (R1–R5) berbasis graf
 
 ```text
 .
+├── .dockerignore
 ├── .env                       # Konfigurasi lokal HERE_API_KEY (di-ignore git)
 ├── .env.example               # Template konfigurasi environment
 ├── .gitignore
+├── Dockerfile                 # Deploy Docker (Hugging Face Spaces / Railway / Fly)
+├── render.yaml                # Deploy 1-klik Render Free Web Service
 ├── requirements.txt           # Dependensi Python
 ├── simulasi/                  # Pipeline simulasi, graf OSM, & template peta
 │   ├── server.py              # Server web lokal on-demand (GET data HERE saat jam dipilih)
@@ -61,3 +64,21 @@ python3 simulasi/per_jam.py --sekarang
 # 4. Jalankan pengujian otomatis
 python3 -m unittest -v tests/test_here_traffic.py
 ```
+
+## Hosting Gratis (Tanpa Kartu Kredit)
+
+> Pastikan file `.env` **tidak** di-push ke git (sudah otomatis di-ignore di `.gitignore` dan `.dockerignore`). Masukkan `HERE_API_KEY` melalui menu **Secrets / Environment Variables** di platform hosting.
+
+### Opsi 1: Hugging Face Spaces (Docker — 2 vCPU, 16 GB RAM, Gratis)
+1. Buat Space baru di [huggingface.co/new-space](https://huggingface.co/new-space), pilih **Space SDK: Docker (Blank)** dan hardware **CPU basic (free)**.
+2. Push isi repo ini (cukup `Dockerfile`, `.dockerignore`, `requirements.txt`, dan folder `simulasi/`) ke repo Space tersebut.
+3. Buka tab **Settings → Variables and secrets → New secret**, tambahkan:
+   - Name: `HERE_API_KEY`
+   - Value: API key HERE Anda.
+4. Space otomatis build dan live di `https://<username>-<nama-space>.hf.space` (port `7860`).
+
+### Opsi 2: Render (Free Web Service dari GitHub)
+1. Push perubahan repo ini ke GitHub.
+2. Login ke [dashboard.render.com](https://dashboard.render.com) → **New + → Blueprint** (atau **Web Service**), pilih repo GitHub ini.
+3. Render otomatis membaca `render.yaml` (`pip install -r requirements.txt` & `python3 simulasi/server.py`).
+4. Isi environment variable `HERE_API_KEY` lalu klik **Deploy**.

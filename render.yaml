@@ -1,0 +1,15 @@
+services:
+  - type: web
+    name: peta-rute-surabaya
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: python3 simulasi/server.py
+    healthCheckPath: /api/health
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.8
+      - key: HERE_CACHE_DIR
+        value: /tmp/cache_here
+      - key: HERE_API_KEY
+        sync: false

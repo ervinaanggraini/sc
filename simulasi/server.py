@@ -105,7 +105,13 @@ class TrafficSimEngine:
 
     def __init__(self, sim_dir: Path = SIM_DIR, cache_dir: Path | None = None) -> None:
         self.sim_dir = sim_dir
-        self.cache_dir = cache_dir or (sim_dir / "cache_here")
+        default_cache = Path(os.environ.get("HERE_CACHE_DIR", str(sim_dir / "cache_here")))
+        self.cache_dir = cache_dir or default_cache
+        try:
+            self.cache_dir.mkdir(parents=True, exist_ok=True)
+        except OSError:
+            self.cache_dir = Path("/tmp/cache_here")
+            self.cache_dir.mkdir(parents=True, exist_ok=True)
         self.web_cache_dir = self.cache_dir / "web_slots"
         self.lock = threading.Lock()
         self.mem_cache: dict[tuple[str, str], dict[str, Any]] = {}
@@ -692,9 +698,13 @@ def make_handler(engine: TrafficSimEngine):
 
 
 def main() -> None:
+    env_port = os.environ.get("PORT", "").strip()
+    default_host = os.environ.get("HOST", "0.0.0.0" if env_port else "127.0.0.1")
+    default_port = int(env_port) if env_port.isdigit() else 8000
+
     parser = argparse.ArgumentParser(description="Server lokal Peta Rute Adaptif Surabaya (on-demand HERE Traffic)")
-    parser.add_argument("--host", default="127.0.0.1", help="Host bind (default: 127.0.0.1)")
-    parser.add_argument("--port", type=int, default=8000, help="Port HTTP (default: 8000)")
+    parser.add_argument("--host", default=default_host, help=f"Host bind (default: {default_host})")
+    parser.add_argument("--port", type=int, default=default_port, help=f"Port HTTP (default: {default_port})")
     args = parser.parse_args()
 
     engine = TrafficSimEngine()
