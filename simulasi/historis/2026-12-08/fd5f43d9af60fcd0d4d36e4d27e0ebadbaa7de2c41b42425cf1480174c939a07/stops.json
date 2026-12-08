@@ -1,0 +1,747 @@
+{
+  "R1": [
+    {
+      "name": "Terminal Purabaya",
+      "lat": -7.351352,
+      "lon": 112.725213
+    },
+    {
+      "name": "Dukuh Menanggal",
+      "lat": -7.3432777777777,
+      "lon": 112.728916666666
+    },
+    {
+      "name": "Siwalankerto",
+      "lat": -7.336519,
+      "lon": 112.729156
+    },
+    {
+      "name": "Taman Pelangi",
+      "lat": -7.3292222222222,
+      "lon": 112.730833333333
+    },
+    {
+      "name": "RS Bhayangkara",
+      "lat": -7.32485,
+      "lon": 112.73181
+    },
+    {
+      "name": "UBHARA",
+      "lat": -7.3214166666666,
+      "lon": 112.732527777777
+    },
+    {
+      "name": "PUSVETMA",
+      "lat": -7.3164277777777,
+      "lon": 112.733530555555
+    },
+    {
+      "name": "Ketintang",
+      "lat": -7.30854,
+      "lon": 112.73524
+    },
+    {
+      "name": "Terminal Intermoda Joyoboyo",
+      "lat": -7.298961,
+      "lon": 112.736182
+    },
+    {
+      "name": "Museum BI",
+      "lat": -7.2943777777777,
+      "lon": 112.738969444444
+    },
+    {
+      "name": "RS Darmo",
+      "lat": -7.2870111111111,
+      "lon": 112.739388888888
+    },
+    {
+      "name": "Gozco",
+      "lat": -7.28388,
+      "lon": 112.739971
+    },
+    {
+      "name": "Pandegiling",
+      "lat": -7.2778694444444,
+      "lon": 112.741044444444
+    },
+    {
+      "name": "Urip Sumoharjo 1",
+      "lat": -7.274013,
+      "lon": 112.741936
+    },
+    {
+      "name": "Kaliasin",
+      "lat": -7.2647583333333,
+      "lon": 112.740944444444
+    },
+    {
+      "name": "Embong Malang",
+      "lat": -7.2604166666666,
+      "lon": 112.737416666666
+    },
+    {
+      "name": "Blauran",
+      "lat": -7.2551743913269,
+      "lon": 112.734107966449
+    },
+    {
+      "name": "Pirngadi",
+      "lat": -7.25237521,
+      "lon": 112.73509763
+    },
+    {
+      "name": "Pasar Turi",
+      "lat": -7.2459555555555,
+      "lon": 112.736991666666
+    },
+    {
+      "name": "Masjid Kemayoran",
+      "lat": -7.2435138888888,
+      "lon": 112.735258333333
+    },
+    {
+      "name": "Indrapura",
+      "lat": -7.2408305555555,
+      "lon": 112.732138888888
+    },
+    {
+      "name": "Ikan Kerapu A",
+      "lat": -7.2281635,
+      "lon": 112.7301199
+    },
+    {
+      "name": "Tanjung Torawitan A",
+      "lat": -7.224028,
+      "lon": 112.731835
+    },
+    {
+      "name": "Barunawati A",
+      "lat": -7.220727,
+      "lon": 112.732317
+    },
+    {
+      "name": "Pelindo Place A",
+      "lat": -7.205725,
+      "lon": 112.733875
+    },
+    {
+      "name": "Tanjung Perak",
+      "lat": -7.19891,
+      "lon": 112.73287
+    }
+  ],
+  "R2": [
+    {
+      "name": "Kejawan Putih Tambak",
+      "lat": -7.276458,
+      "lon": 112.802087
+    },
+    {
+      "name": "PENS 1",
+      "lat": -7.275775,
+      "lon": 112.79339
+    },
+    {
+      "name": "ITS",
+      "lat": -7.279513,
+      "lon": 112.789999
+    },
+    {
+      "name": "Manyar Kerta Adi",
+      "lat": -7.280566,
+      "lon": 112.782323
+    },
+    {
+      "name": "Klampis",
+      "lat": -7.280642,
+      "lon": 112.775813
+    },
+    {
+      "name": "Gramedia",
+      "lat": -7.279674,
+      "lon": 112.76359
+    },
+    {
+      "name": "Kertajaya 1",
+      "lat": -7.279033,
+      "lon": 112.759444
+    },
+    {
+      "name": "Gubeng Airlangga",
+      "lat": -7.27346,
+      "lon": 112.75624
+    },
+    {
+      "name": "Lapangan Hockey",
+      "lat": -7.267496,
+      "lon": 112.756377
+    },
+    {
+      "name": "SMA Negeri 4",
+      "lat": -7.265436,
+      "lon": 112.755447
+    },
+    {
+      "name": "Pemuda RRI",
+      "lat": -7.26524,
+      "lon": 112.7477
+    },
+    {
+      "name": "Pangsud",
+      "lat": -7.26634,
+      "lon": 112.74505
+    },
+    {
+      "name": "Sono Kembang",
+      "lat": -7.2696,
+      "lon": 112.74383
+    },
+    {
+      "name": "Urip Sumoharjo",
+      "lat": -7.274016,
+      "lon": 112.742108
+    },
+    {
+      "name": "Pandegiling 1",
+      "lat": -7.2778694444444,
+      "lon": 112.741044444444
+    },
+    {
+      "name": "Santa Maria",
+      "lat": -7.283475,
+      "lon": 112.740276
+    },
+    {
+      "name": "Bengawan 1",
+      "lat": -7.289789,
+      "lon": 112.738036
+    },
+    {
+      "name": "Kutai 1",
+      "lat": -7.291205,
+      "lon": 112.734655
+    },
+    {
+      "name": "KPU",
+      "lat": -7.292584,
+      "lon": 112.728846
+    },
+    {
+      "name": "Mayjend Sungkono",
+      "lat": -7.291996,
+      "lon": 112.720779
+    },
+    {
+      "name": "Darmo Park 1",
+      "lat": -7.291492,
+      "lon": 112.717592
+    },
+    {
+      "name": "Taman Makam Pahlawan 1",
+      "lat": -7.289724,
+      "lon": 112.711095
+    },
+    {
+      "name": "Putat Gede 1",
+      "lat": -7.285996,
+      "lon": 112.698917
+    },
+    {
+      "name": "Pradah Kali Kendal",
+      "lat": -7.28441,
+      "lon": 112.69223
+    },
+    {
+      "name": "Patung Kuda 1",
+      "lat": -7.282968,
+      "lon": 112.686104
+    },
+    {
+      "name": "Jono Soewojo 1",
+      "lat": -7.28488,
+      "lon": 112.68139
+    },
+    {
+      "name": "Graha Family Barat",
+      "lat": -7.2888453,
+      "lon": 112.6776159
+    },
+    {
+      "name": "Graha Family",
+      "lat": -7.292493,
+      "lon": 112.675751
+    },
+    {
+      "name": "Bundaran UNESA",
+      "lat": -7.29817,
+      "lon": 112.675664
+    },
+    {
+      "name": "UNESA",
+      "lat": -7.298239,
+      "lon": 112.675317
+    }
+  ],
+  "R3": [
+    {
+      "name": "Terminal Purabaya",
+      "lat": -7.351352,
+      "lon": 112.725213
+    },
+    {
+      "name": "RUNGKUT MADYA 1",
+      "lat": -7.331086,
+      "lon": 112.781026
+    },
+    {
+      "name": "GUNUNG ANYAR LOR 2",
+      "lat": -7.334453,
+      "lon": 112.781736
+    },
+    {
+      "name": "UINSA 2A",
+      "lat": -7.343377,
+      "lon": 112.786356
+    },
+    {
+      "name": "Gunung Anyar Timur A",
+      "lat": -7.33975,
+      "lon": 112.784562
+    },
+    {
+      "name": "RSUD Surabaya Timur",
+      "lat": -7.326351,
+      "lon": 112.785241
+    },
+    {
+      "name": "PENJARINGAN ASRI",
+      "lat": -7.327041,
+      "lon": 112.781578
+    },
+    {
+      "name": "Pandugo A (EKSISTING)",
+      "lat": -7.321489,
+      "lon": 112.78089
+    },
+    {
+      "name": "DINAMIKA",
+      "lat": -7.312033,
+      "lon": 112.780742
+    },
+    {
+      "name": "SKG MERR A",
+      "lat": -7.306022,
+      "lon": 112.780703
+    },
+    {
+      "name": "SEMOLO WARU 1",
+      "lat": -7.300618,
+      "lon": 112.781615
+    },
+    {
+      "name": "KOPERTIS",
+      "lat": -7.288512,
+      "lon": 112.780799
+    },
+    {
+      "name": "UKDC",
+      "lat": -7.291584,
+      "lon": 112.78079
+    },
+    {
+      "name": "RS HAJI 1",
+      "lat": -7.284238,
+      "lon": 112.780798
+    },
+    {
+      "name": "Kertajaya Indah",
+      "lat": -7.28032,
+      "lon": 112.781971
+    },
+    {
+      "name": "ITS",
+      "lat": -7.279513,
+      "lon": 112.789999
+    },
+    {
+      "name": "RS HAJI 2",
+      "lat": -7.282368,
+      "lon": 112.780985
+    },
+    {
+      "name": "KONI MERR 3L",
+      "lat": -7.279643,
+      "lon": 112.780743
+    },
+    {
+      "name": "GALAXY 1",
+      "lat": -7.276264,
+      "lon": 112.781024
+    },
+    {
+      "name": "MULYO REJO 2",
+      "lat": -7.264086,
+      "lon": 112.783188
+    },
+    {
+      "name": "MULYO REJO 1",
+      "lat": -7.262285,
+      "lon": 112.782771
+    },
+    {
+      "name": "KALI JUDAN 2",
+      "lat": -7.255712,
+      "lon": 112.782382
+    },
+    {
+      "name": "RSIA 2",
+      "lat": -7.251023,
+      "lon": 112.783978
+    },
+    {
+      "name": "SUPER INDO",
+      "lat": -7.25216,
+      "lon": 112.792017
+    },
+    {
+      "name": "KENJERAN 1",
+      "lat": -7.252121,
+      "lon": 112.793104
+    },
+    {
+      "name": "KENJERAN PARK",
+      "lat": -7.25275,
+      "lon": 112.796097
+    }
+  ],
+  "R4": [
+    {
+      "name": "Terminal Purabaya",
+      "lat": -7.351352,
+      "lon": 112.725213
+    },
+    {
+      "name": "Dukuh Menanggal",
+      "lat": -7.3432777777777,
+      "lon": 112.728916666666
+    },
+    {
+      "name": "Siwalankerto",
+      "lat": -7.336519,
+      "lon": 112.729156
+    },
+    {
+      "name": "Taman Pelangi",
+      "lat": -7.3292222222222,
+      "lon": 112.730833333333
+    },
+    {
+      "name": "Jemursari 1A",
+      "lat": -7.32733,
+      "lon": 112.73416
+    },
+    {
+      "name": "Jemursari Utara",
+      "lat": -7.32595,
+      "lon": 112.736602
+    },
+    {
+      "name": "RSI Jemursari",
+      "lat": -7.323429,
+      "lon": 112.741071
+    },
+    {
+      "name": "Kantor Pertamina A",
+      "lat": -7.32003,
+      "lon": 112.74715
+    },
+    {
+      "name": "Kantor Dinas Kesehatan A",
+      "lat": -7.317079,
+      "lon": 112.751933
+    },
+    {
+      "name": "Prapen Indah Timur A",
+      "lat": -7.312369,
+      "lon": 112.75666
+    },
+    {
+      "name": "Sidosermo Indah",
+      "lat": -7.309071,
+      "lon": 112.759201
+    },
+    {
+      "name": "Nginden A",
+      "lat": -7.304695,
+      "lon": 112.762022
+    },
+    {
+      "name": "Terminal Bratang",
+      "lat": -7.29876,
+      "lon": 112.76159
+    },
+    {
+      "name": "Taman Flora A",
+      "lat": -7.295293,
+      "lon": 112.762121
+    },
+    {
+      "name": "UBAYA Ngagel B",
+      "lat": -7.293815,
+      "lon": 112.761509
+    },
+    {
+      "name": "Krukah Timur",
+      "lat": -7.29369,
+      "lon": 112.75645
+    },
+    {
+      "name": "Ngagel Jaya A",
+      "lat": -7.29164,
+      "lon": 112.755523
+    },
+    {
+      "name": "Puskesmas Pucang Sewu A",
+      "lat": -7.286641,
+      "lon": 112.755728
+    },
+    {
+      "name": "Gedung Pamulangan A",
+      "lat": -7.283429,
+      "lon": 112.755733
+    },
+    {
+      "name": "Gubeng Kertajaya A",
+      "lat": -7.28002,
+      "lon": 112.75571
+    },
+    {
+      "name": "Gubeng Airlangga",
+      "lat": -7.27346,
+      "lon": 112.75624
+    },
+    {
+      "name": "Lapangan Hockey",
+      "lat": -7.267496,
+      "lon": 112.756377
+    },
+    {
+      "name": "UNAIR Kampus A",
+      "lat": -7.265665,
+      "lon": 112.757532
+    },
+    {
+      "name": "Kedung Tarukan A",
+      "lat": -7.265829,
+      "lon": 112.761981
+    },
+    {
+      "name": "Mojokidul A",
+      "lat": -7.265946,
+      "lon": 112.765977
+    },
+    {
+      "name": "SMKN 5 A",
+      "lat": -7.26646,
+      "lon": 112.7684
+    },
+    {
+      "name": "Dharmahusada Utara A",
+      "lat": -7.26707,
+      "lon": 112.771504
+    },
+    {
+      "name": "Simpang Dharmahusada Utara A",
+      "lat": -7.264698,
+      "lon": 112.772151
+    },
+    {
+      "name": "Kalikepiting",
+      "lat": -7.263469,
+      "lon": 112.771209
+    },
+    {
+      "name": "Kalijudan Indah A",
+      "lat": -7.263827,
+      "lon": 112.774955
+    },
+    {
+      "name": "SMP Hidayatul Ummah",
+      "lat": -7.264524,
+      "lon": 112.780278
+    },
+    {
+      "name": "Mulyorejo B",
+      "lat": -7.264086,
+      "lon": 112.783188
+    },
+    {
+      "name": "UNAIR B",
+      "lat": -7.268996,
+      "lon": 112.782501
+    },
+    {
+      "name": "RS UNAIR",
+      "lat": -7.270383,
+      "lon": 112.785373
+    },
+    {
+      "name": "Sutorejo Barat",
+      "lat": -7.270836,
+      "lon": 112.789105
+    },
+    {
+      "name": "Dharmahusada Regency",
+      "lat": -7.270869,
+      "lon": 112.787522
+    },
+    {
+      "name": "UNAIR Kampus C",
+      "lat": -7.270103,
+      "lon": 112.783619
+    },
+    {
+      "name": "Galaxy 2",
+      "lat": -7.27562,
+      "lon": 112.7815
+    },
+    {
+      "name": "Kertajaya Indah",
+      "lat": -7.28032,
+      "lon": 112.781971
+    },
+    {
+      "name": "Bundaran ITS",
+      "lat": -7.279276,
+      "lon": 112.789677
+    },
+    {
+      "name": "PENS B",
+      "lat": -7.275599,
+      "lon": 112.793202
+    },
+    {
+      "name": "PENS A",
+      "lat": -7.275775,
+      "lon": 112.79339
+    }
+  ],
+  "R5": [
+    {
+      "name": "Terminal Benowo",
+      "lat": -7.23589,
+      "lon": 112.60778
+    },
+    {
+      "name": "Stasiun Benowo A",
+      "lat": -7.23484,
+      "lon": 112.6148
+    },
+    {
+      "name": "Kantor Kecamatan Pakal A",
+      "lat": -7.24034,
+      "lon": 112.62515
+    },
+    {
+      "name": "Universitas Wijaya Putra A",
+      "lat": -7.243744,
+      "lon": 112.632906
+    },
+    {
+      "name": "Polsek Benowo A",
+      "lat": -7.24737,
+      "lon": 112.63876
+    },
+    {
+      "name": "Kantor Kelurahan Kandangan A",
+      "lat": -7.25242,
+      "lon": 112.65274
+    },
+    {
+      "name": "Kantor Kelurahan Banjar Sugihan A",
+      "lat": -7.253596,
+      "lon": 112.657305
+    },
+    {
+      "name": "Manukan Kulon A",
+      "lat": -7.25571,
+      "lon": 112.66341
+    },
+    {
+      "name": "Bibis A",
+      "lat": -7.2584,
+      "lon": 112.6776
+    },
+    {
+      "name": "Karangpoh A",
+      "lat": -7.258809,
+      "lon": 112.682888
+    },
+    {
+      "name": "Samsat Tandes 2",
+      "lat": -7.259505,
+      "lon": 112.687768
+    },
+    {
+      "name": "Tanjungsari A",
+      "lat": -7.26197,
+      "lon": 112.69388
+    },
+    {
+      "name": "Simo Jawar A",
+      "lat": -7.26681,
+      "lon": 112.70176
+    },
+    {
+      "name": "Simo Katrungan Kidul A",
+      "lat": -7.26893,
+      "lon": 112.71542
+    },
+    {
+      "name": "Butulan A",
+      "lat": -7.27169,
+      "lon": 112.72331
+    },
+    {
+      "name": "Pasar Kembang A",
+      "lat": -7.26994,
+      "lon": 112.72854
+    },
+    {
+      "name": "Kupang Krajan A",
+      "lat": -7.27246,
+      "lon": 112.72753
+    },
+    {
+      "name": "Wonorejo A",
+      "lat": -7.26728,
+      "lon": 112.72952
+    },
+    {
+      "name": "Kedung Doro A",
+      "lat": -7.26093,
+      "lon": 112.73202
+    },
+    {
+      "name": "Sindoro",
+      "lat": -7.25759,
+      "lon": 112.7335
+    },
+    {
+      "name": "SMPN 3",
+      "lat": -7.25593,
+      "lon": 112.73597
+    },
+    {
+      "name": "Siola",
+      "lat": -7.2572333333333,
+      "lon": 112.737736111111
+    },
+    {
+      "name": "Tunjungan",
+      "lat": -7.2598444444444,
+      "lon": 112.739263888888
+    }
+  ]
+}

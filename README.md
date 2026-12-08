@@ -1,1 +1,61 @@
-# sc
+# Simulasi Rute Bus Surabaya (OSM + HERE Traffic API v7)
+
+Sistem simulasi perbandingan rute 5 koridor bus Surabaya (R1–R5) berbasis graf OpenStreetMap yang terintegrasi dengan kecepatan lalu lintas real-time dari **HERE Traffic API v7**.
+
+## Struktur Folder
+
+```text
+.
+├── .env                       # Konfigurasi lokal HERE_API_KEY (di-ignore git)
+├── .env.example               # Template konfigurasi environment
+├── .gitignore
+├── requirements.txt           # Dependensi Python
+├── simulasi/                  # Pipeline simulasi, graf OSM, & template peta
+│   ├── here_traffic.py        # Fetch HERE Traffic v7, cache per jam, cKDTree + directional mapping
+│   ├── model.py               # Simulasi graf & optimasi rute (GA, GA Hybrid, Greedy, Greedy Hybrid)
+│   ├── per_jam.py             # Pengambilan snapshot OSM + HERE Traffic per jam
+│   ├── access.py              # Ekstraksi jalan lokal pendukung OSM
+│   ├── ekspor.py              # Ekspor tabel & peta HTML luring
+│   ├── historis.py            # Rekonstruksi snapshot historis Overpass
+│   ├── siapkan_harian.py      # Agregasi hasil harian
+│   ├── ulang_harian.py        # Hitung ulang seluruh snapshot harian
+│   ├── template.html          # Antarmuka peta interaktif (kontrak data tetap utuh)
+│   ├── atlas.js
+│   ├── osm2.json / stops.json / *.osm
+│   └── historis/
+├── tests/
+│   └── test_here_traffic.py   # Pengujian unit & kontrak integrasi end-to-end
+├── Peta_Rute_R1-R5.html       # Peta hasil utama
+├── Hasil_Rute_R1-R5.csv
+├── Hasil_Per_Jam_R1-R5.csv
+├── Laporan_Rute_R1-R5.docx
+└── Kode_dan_Data_R1-R5.zip    # Arsip paket awal
+```
+
+## Konfigurasi `.env`
+
+Isi `HERE_API_KEY` di file `.env` (otomatis dibaca oleh `simulasi/here_traffic.py` saat menjalankan `model.py` atau `per_jam.py`):
+
+```dotenv
+HERE_API_KEY=isi_api_key_here_anda
+```
+
+Jika `HERE_API_KEY` kosong atau API gagal diakses (timeout / rate limit / offline), simulasi otomatis *fallback* ke kecepatan default OSM.
+
+## Cara Menjalankan
+
+```bash
+python3 -m pip install -r requirements.txt
+
+# Jalankan simulasi graf dengan data HERE Traffic real-time
+python3 simulasi/model.py
+
+# Ambil snapshot jaringan + traffic real-time jam berjalan
+python3 simulasi/per_jam.py --sekarang
+
+# Lihat daftar slot per jam
+python3 simulasi/per_jam.py --daftar
+
+# Jalankan pengujian otomatis
+python3 -m unittest -v tests/test_here_traffic.py
+```

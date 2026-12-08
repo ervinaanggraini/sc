@@ -1,0 +1,15 @@
+{
+  "slot_wib": "2026-12-08T05:30:00+07:00",
+  "ambil_wib": "2026-12-08T22:08:35+07:00",
+  "basis_osm_utc": "2026-12-08T15:06:51Z",
+  "rute_studi": [
+    "R1",
+    "R2",
+    "R3",
+    "R4",
+    "R5"
+  ],
+  "tanggal_studi": "2026-12-08",
+  "metode_pengambilan": "rekonstruksi historis Overpass menurut waktu slot WIB",
+  "kecepatan_aktual_per_jam": null
+}

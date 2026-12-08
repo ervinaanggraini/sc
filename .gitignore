@@ -1,0 +1,15 @@
+# Environment secrets
+.env
+
+# Python artifacts
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+
+# Runtime caches & generated archives
+cache_here/
+simulasi/cache_here/
+simulasi/arsip/
+arsip/
